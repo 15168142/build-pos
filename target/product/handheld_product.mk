@@ -34,7 +34,7 @@ PRODUCT_PACKAGES += \
     SettingsIntelligence \
     frameworks-base-overlays
 
-ifeq ($(or $(LINEAGE_BUILD),$(CUSTOM_BUILD)),)
+ifeq ($(or $(LINEAGE_BUILD),$(STARLIGHT_BUILD)),)
 PRODUCT_PACKAGES += \
     LatinIME
 endif
