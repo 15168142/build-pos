@@ -115,12 +115,19 @@ INHERIT_TAG := @inherit:
 # $(1): variable prefix
 # $(2): list of variables to check
 #
+define _prioritize-starlight
+$(strip \
+  $(filter-out vendor/%,$(1)) \
+  $(filter vendor/starlight/%,$(1)) \
+  $(filter-out vendor/starlight/%,$(filter vendor/%,$(1))))
+endef
+
 define get-inherited-nodes
-$(sort \
+$(call _prioritize-starlight,$(sort \
   $(subst $(INHERIT_TAG),, \
     $(filter $(INHERIT_TAG)%, \
       $(foreach v,$(2),$($(1).$(v))) \
- )))
+ ))))
 endef
 
 #
@@ -141,10 +148,10 @@ define _expand-inherited-values
     $(eval _eiv_tv := $(1).$(2).$(v)) \
     $(eval ### "Get the list of nodes that this variable inherits") \
     $(eval _eiv_i := \
-        $(sort \
+        $(call _prioritize-starlight,$(sort \
             $(patsubst $(INHERIT_TAG)%,%, \
                 $(filter $(INHERIT_TAG)%, $($(_eiv_tv)) \
-     )))) \
+     ))))) \
     $(eval ### "Whether this variable should only take a single value") \
     $(eval _eiv_sv := $(filter $(v),$(4))) \
     $(foreach i,$(_eiv_i), \
